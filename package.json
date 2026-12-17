@@ -2,13 +2,13 @@
   "name": "lumusExpress",
   "version": "1.0.0",
   "description": "Backend server express",
-  "homepage": "https://github.com/ShaySapozhnikov/LumusExpressBackend",
+  "homepage": "https://github.com/ShaySapozhnikov/LumusExpress",
   "bugs": {
-    "url": "https://github.com/ShaySapozhnikov/LumusExpressBackend/issues"
+    "url": "https://github.com/ShaySapozhnikov/LumusExpress/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ShaySapozhnikov/LumusExpressBackend.git"
+    "url": "git+https://github.com/ShaySapozhnikov/LumusExpress.git"
   },
   "license": "ISC",
   "author": "Shay Sapozhnikov",
