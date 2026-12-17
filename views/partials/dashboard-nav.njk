@@ -1,0 +1,22 @@
+{#
+  Top bar shared by /home, /profile and /devices.
+
+  Expects:
+    csrfToken   string, for the logout form.
+    navCurrent  string set by the including page: 'home' | 'profile' | 'devices'.
+#}
+<header class="dashHeader">
+	<a class="dashBrand" href="/home">Lumus</a>
+
+	<nav class="dashNav" aria-label="Main">
+		<a href="/home" {% if navCurrent == 'home' %}aria-current="page"{% endif %}>Dashboard</a>
+		<a href="/profile" {% if navCurrent == 'profile' %}aria-current="page"{% endif %}>Profile</a>
+		<a href="/devices" {% if navCurrent == 'devices' %}aria-current="page"{% endif %}>Devices</a>
+		<a href="/download">Get the Mac app</a>
+	</nav>
+
+	<form class="logoutForm" method="post" action="/logout">
+		<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+		<button class="button button--ghost" type="submit">Log out</button>
+	</form>
+</header>

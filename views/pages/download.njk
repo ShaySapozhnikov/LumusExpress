@@ -1,0 +1,77 @@
+{% extends "layouts/base.njk" %}
+
+{#
+
+    downloadAvailable   boolean. False when R2 is not configured yet.
+
+#}
+
+{% block title %}Download Lumus for Mac | Lumus{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/css/dashboard.css" />
+{% endblock %}
+
+{% block content %}
+<header class="dashHeader">
+	<a class="dashBrand" href="/">Lumus</a>
+	<nav class="dashNav" aria-label="Main navigation">
+		<a href="/home">Dashboard</a>
+		<a href="/devices">Connect your Mac</a>
+	</nav>
+</header>
+
+<main class="dashMain dashMain--narrow" id="main">
+	<h1 class="pageTitle">Lumus for Mac</h1>
+	<p class="lead">Your pet lives on your desktop and reacts to how you spend your time. It needs macOS 14 Sonoma or later, on Apple Silicon or Intel.</p>
+
+	<section class="card" aria-labelledby="download-heading">
+		<h2 id="download-heading" class="cardTitle">Download</h2>
+		{% if downloadAvailable %}
+		<div class="actionRow">
+			<a class="button button--primary" href="/download/mac" download>Download Lumus.dmg</a>
+		</div>
+		<p class="subtle">Free. Under 1 MB.</p>
+		{% else %}
+		<p class="formMessage formMessage--note" role="status">The Mac app isn't available to download yet. Check back soon.</p>
+		{% endif %}
+	</section>
+
+	<section class="card" aria-labelledby="install-heading">
+		<h2 id="install-heading" class="cardTitle">Install</h2>
+		<ol class="steps">
+			<li>Open <strong>Lumus.dmg</strong> from your Downloads folder.</li>
+			<li>Drag <strong>Lumus</strong> onto the <strong>Applications</strong> folder in the window that opens.</li>
+			<li>
+				Open Lumus from Applications. The first time, macOS says it <em>could not verify</em> Lumus,
+				because we haven't registered it with Apple yet. Click <strong>Done</strong>, then open
+				<strong>System Settings &rsaquo; Privacy &amp; Security</strong>, scroll down and click
+				<strong>Open Anyway</strong> next to the Lumus message. You only need to do this once.
+			</li>
+			<li>
+				The pet appears on your desktop, and a small icon appears in the menu bar.
+				When you first switch to Safari or Chrome, macOS asks whether Lumus may read it.
+				Click <strong>Allow</strong> so websites like YouTube count toward your pet's mood.
+			</li>
+		</ol>
+	</section>
+
+	<section class="card" aria-labelledby="connect-heading">
+		<h2 id="connect-heading" class="cardTitle">Connect it to your account</h2>
+		<p>
+			On the <a href="/devices">Connect your Mac</a> page, generate a pairing code, then enter it in
+			the Lumus menu bar app under <strong>Settings</strong>. Don't have an account yet?
+			<a href="/get-started?mode=signup">Sign up</a> first.
+		</p>
+	</section>
+
+	<section class="card" aria-labelledby="privacy-heading">
+		<h2 id="privacy-heading" class="cardTitle">What Lumus sees</h2>
+		<p>
+			Lumus checks which app is in front and, in browsers, the website's name (like youtube.com).
+			Full web addresses never leave your Mac. Only hourly totals of productive and distracting
+			minutes are sent to your account.
+		</p>
+	</section>
+</main>
+{% endblock %}

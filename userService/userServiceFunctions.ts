@@ -1,6 +1,7 @@
 
 import { promises } from "node:dns";
 import { db } from "../dbServices/mongoClient";
+import { BCRYPT_COST, passwordProblem } from "../AuthService/security";
 
 
 export interface UserData {
@@ -10,6 +11,7 @@ export interface UserData {
   password?: string; 
   authProvider:string
   emailVerified: boolean;
+  createdAt?: Date;
   //first login boolean needed for acc for onboarding #feat
 }
 
@@ -27,7 +29,6 @@ const bcrypt = require('bcryptjs');
 
 const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); // taken from stack overflow
 
-const isValidPassword = (password: string): boolean =>password.trim().length > 6;
 
 
 export async function getUserData(email: string): Promise<UserData | null> {
@@ -58,7 +59,7 @@ async function checkUserExists(email:string):Promise<boolean> {
 
         if(!ok){throw new Error('invalid email address')}
 
-        ok = isValidPassword(password);
+        ok = passwordProblem(password) === null; // the one shared rule, 8-72 bytes
         //500 error due to somehow bypassed frontend filtering! -- honeypot for ip banning in the future.
         // html and js manipulation ban
 
@@ -72,7 +73,7 @@ async function checkUserExists(email:string):Promise<boolean> {
       
 
         // hash password
-        const hash = await bcrypt.hash(password, 10);
+        const hash = await bcrypt.hash(password, BCRYPT_COST);
 
         // generate a user UUID
         var uuid = crypto.randomUUID();
@@ -84,8 +85,9 @@ async function checkUserExists(email:string):Promise<boolean> {
           username: username,
           password: hash,
           authProvider: auth,
-          emailVerified: false
-          
+          emailVerified: false,
+          createdAt: new Date()
+
         };
 
 
@@ -112,7 +114,7 @@ async function checkUserExists(email:string):Promise<boolean> {
       
       uuid = crypto.randomUUID();
       
-      var newUser: UserData = {accountId: uuid, email: email,username: username,authProvider: auth, emailVerified: emailVerified};
+      var newUser: UserData = {accountId: uuid, email: email,username: username,authProvider: auth, emailVerified: emailVerified, createdAt: new Date()};
 
       try{
         const user = await db.collection<UserData>("users").insertOne(newUser);

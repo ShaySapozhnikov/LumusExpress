@@ -1,0 +1,36 @@
+{#
+    today  { productiveMinutes, distractingMinutes, topDistractions}
+#}
+
+<section class="card todayCard" aria-labelledby="today-heading" data-live="todayCard">
+	<h2 id="today-heading" class="cardTitle">Today</h2>
+
+	{% set productive = today.productiveMinutes or 0 %}
+	{% set distracting = today.distractingMinutes or 0 %}
+
+	<dl class="statGrid">
+		<div class="stat stat--good">
+			<dt>Productive</dt>
+			<dd>{{ productive }} <span class="unit">min</span></dd>
+		</div>
+		<div class="stat stat--bad">
+			<dt>Distracting</dt>
+			<dd>{{ distracting }} <span class="unit">min</span></dd>
+		</div>
+	</dl>
+
+	<h3 class="subTitle">Top distractions</h3>
+	{% if today and today.topDistractions and today.topDistractions.length %}
+	<ol class="distractionList">
+		{% for item in today.topDistractions %}
+		<li>
+			<span class="distractionDomain">{{ item.domain }}</span>
+			<span class="distractionMinutes">{{ item.minutes }} min</span>
+		</li>
+		{% endfor %}
+	</ol>
+	{% else %}
+	<p class="emptyNote">Nothing distracting so far today. Nice.</p>
+	{% endif %}
+</section>
+

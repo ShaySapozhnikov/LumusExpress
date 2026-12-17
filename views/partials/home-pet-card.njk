@@ -1,0 +1,107 @@
+{#
+
+    pet        { name, health (int 0-100), mood, aliveFor (text), bornAt (ISO), isDead } or null
+    csrfToken  for the hatch form
+    formError  (optional) message shown when hatching failed
+#}
+{% from "partials/pet.njk" import petFigure %}
+{% set moodLabels = {
+	happy: 'Happy',
+	content: 'Content',
+	sad: 'Sad',
+	mad: 'Mad',
+	dead: 'Dead'
+} %}
+{% set moodMessages = {
+	happy: 'Lumus is thriving. Keep up the good work.',
+	content: 'Lumus is doing fine. A little focus would make it glow.',
+	sad: 'Lumus is feeling low. Time to get back to something productive.',
+	mad: 'Lumus is furious about all that scrolling. Close the tab and take a breath.',
+	dead: 'Lumus has passed away. You can hatch a new egg below.'
+} %}
+
+{# ---------- Pet card ---------- #}
+<section class="card petCard" aria-labelledby="pet-heading" data-live="petCard">
+	{% if pet and not pet.isDead %}
+	<div class="petStage petStage--{{ pet.mood }}">
+		{{ petFigure(pet.mood) }}
+	</div>
+
+	<div class="petInfo">
+		<h2 id="pet-heading" class="petName">{{ pet.name }}</h2>
+		<p class="moodBadge moodBadge--{{ pet.mood }}">
+			<span class="visuallyHidden">Mood: </span>{{ moodLabels[pet.mood] or pet.mood }}
+		</p>
+		<p class="petMessage">{{ moodMessages[pet.mood] }}</p>
+
+		{# role=progressbar with a text equivalent so screen readers hear "Health 72 of 100" #}
+		<div class="healthMeter">
+			<div class="healthLabelRow">
+				<span id="health-label">Health</span>
+				<span class="healthValue">{{ pet.health }} / 100</span>
+			</div>
+			<div class="healthTrack" role="progressbar" aria-labelledby="health-label"
+				aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pet.health | int }}"
+				aria-valuetext="Health {{ pet.health }} of 100">
+				<div class="healthFill healthFill--{{ pet.mood }}" style="width: {{ pet.health | int }}%"></div>
+			</div>
+			<p class="visuallyHidden">Health {{ pet.health }} of 100</p>
+		</div>
+
+		<p class="aliveFor">
+			Alive for <strong>{{ pet.aliveFor }}</strong>
+			<span class="subtle">(hatched <time datetime="{{ pet.bornAt }}">{{ pet.bornAt }}</time>)</span>
+		</p>
+	</div>
+
+	{% elif pet and pet.isDead %}
+	<div class="petStage petStage--dead">
+		{{ petFigure('dead') }}
+	</div>
+	<div class="petInfo">
+		<h2 id="pet-heading" class="petName">{{ pet.name }}</h2>
+		<p class="moodBadge moodBadge--dead"><span class="visuallyHidden">Mood: </span>Dead</p>
+		<p class="petMessage">{{ moodMessages.dead }}</p>
+		<p class="aliveFor">It lived for <strong>{{ pet.aliveFor }}</strong>.</p>
+	</div>
+
+	{% else %}
+	<div class="petStage petStage--egg">
+		{# An egg for the empty state, same blob language as the pet #}
+		<svg class="pet pet--egg" viewBox="0 0 200 200" role="presentation" aria-hidden="true" focusable="false">
+			<ellipse class="petShadow" cx="100" cy="184" rx="46" ry="8" />
+			<g class="petBody">
+				<path class="eggShell" d="M100 24 C140 24 164 92 164 126 C164 160 136 182 100 182 C64 182 36 160 36 126 C36 92 60 24 100 24 Z" />
+				<circle class="eggSpot" cx="80" cy="100" r="9" />
+				<circle class="eggSpot" cx="124" cy="132" r="12" />
+				<circle class="eggSpot" cx="86" cy="150" r="6" />
+			</g>
+		</svg>
+	</div>
+	<div class="petInfo">
+		<h2 id="pet-heading" class="petName">No pet yet</h2>
+		<p class="petMessage">You have an egg waiting. Give your Lumus a name to hatch it.</p>
+	</div>
+	{% endif %}
+
+	{% if not pet or pet.isDead %}
+	<form class="hatchForm" method="post" action="/pet/hatch">
+		<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+
+		{% if formError %}
+		<p class="formMessage formMessage--error" role="alert">{{ formError }}</p>
+		{% endif %}
+
+		<label class="field" for="pet-name">
+			<span>Name your new pet</span>
+		</label>
+		<div class="inlineFormRow">
+			<input id="pet-name" type="text" name="name" required maxlength="30" autocomplete="off"
+				placeholder="Lumus" aria-describedby="pet-name-hint" />
+			<button class="button button--primary" type="submit">Hatch a new egg</button>
+		</div>
+		<p class="hint" id="pet-name-hint">Up to 30 characters. The new pet starts with 80 health.</p>
+	</form>
+	{% endif %}
+</section>
+

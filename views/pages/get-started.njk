@@ -1,32 +1,71 @@
 {% extends "layouts/base.njk" %}
 {% from "partials/icons.njk" import errorIcon, googleIcon, githubIcon %}
 
+
+{#aria-pressed must be used! -toogle fix 2#}
+{#base state with no cookie fetchih needed might need to fix this in the long run if i comeback to this ?#}
 {% set isSignup = mode == 'signup' %}
 
-{% block title %}{{ 'Create account' if isSignup else 'Sign in' }} | Lumus{% endblock %}
+{% block title %} 
+
+{{ 'Create account' if isSignup else 'Sign in' }} | Lumus
+
+
+{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="/css/auth.css" />
 {% endblock %}
 
-{#
-  Text that changes between sign in and create account carries both versions in
-  data-signin / data-signup so get-started.js can switch modes without a reload.
-  Without JS the mode buttons submit ?mode=... and the server renders the other mode.
-#}
+
 {% block content %}
 <main class="authPage" data-mode="{{ mode }}">
 	{% include "partials/showcase.njk" %}
 
+	{# &larr; rember this encodeing for the rest of the arrrow for the site#}
+
 	<section class="formPanel" aria-labelledby="auth-title">
-		<a class="brand" href="/"> &larr; home</a>
+		<a class="brand" href="/"> &larr; home</a> 
 
 		<div class="formInner">
-			<form class="modeSwitch" method="get" action="/get-started" role="group" aria-label="Choose sign in or create account">
-				<button type="submit" name="mode" value="signin" data-mode-button="signin"
-					class="{{ 'active' if not isSignup }}" aria-pressed="{{ 'false' if isSignup else 'true' }}">Sign in</button>
+
+			<form 
+				  class="modeSwitch" 
+
+				  method="get" 
+
+				  action="/get-started" 
+
+				  role="group" 
+
+				  aria-label="Choose sign in or create account"
+				>
+
+
+
+
+				<button 
+					type="submit" 
+					name="mode" 
+					value="signin" 
+					data-mode-button="signin"
+
+					class="{{ 'active' if not isSignup }}"
+					
+					aria-pressed="{{ 'false' if isSignup else 'true' }}">
+				
+				
+				Sign in
+				</button>
+
+
+
 				<button type="submit" name="mode" value="signup" data-mode-button="signup"
-					class="{{ 'active' if isSignup }}" aria-pressed="{{ 'true' if isSignup else 'false' }}">Create account</button>
+
+					class="{{ 'active' if isSignup }}"
+					aria-pressed="{{ 'true' if isSignup else 'false' }}">
+					
+					Create account</button>
 			</form>
 
 			<h1 id="auth-title" data-signin="Welcome back" data-signup="Create your account">
@@ -38,7 +77,7 @@
 				{{ 'A little more life between the scrolls starts here.' if isSignup else 'Sign in to pick up where you left off.' }}
 			</p>
 
-			{# OAuth goes straight to the AuthService routes, each provider handles both sign in and sign up #}
+			{# OAuth  +  AuthService routes#}
 			<div class="providers">
 				<a class="providerButton" href="/auth/google" data-provider="Google">
 					{{ googleIcon() }}
@@ -53,6 +92,7 @@
 			<div class="divider"><span>or use your email</span></div>
 
 			<form class="emailForm" method="post" action="/get-started" novalidate data-email-form>
+				<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
 				<input type="hidden" name="mode" value="{{ mode }}" />
 
 				{% if formError %}

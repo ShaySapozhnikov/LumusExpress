@@ -1,0 +1,116 @@
+{% extends "layouts/base.njk" %}
+{% from "partials/avatar.njk" import avatar %}
+{% from "partials/icons.njk" import errorIcon %}
+
+{#
+  Profile page at GET /profile. Variables expected from the route:
+
+    user            { displayName, email, avatarUrl (string or null), memberSince }
+    formError       string, optional. Shown above the forms.
+    formSuccess     string, optional. Shown above the forms.
+    avatarsEnabled  boolean. false when the storage env vars are missing, which disables the upload.
+    csrfToken
+
+  Forms: POST /profile (displayName) and POST /profile/avatar (multipart, field "avatar").
+  public/js/profile.js adds the preview and the 2 MB check. The server still validates everything.
+#}
+
+{% set navCurrent = 'profile' %}
+
+{% block title %}Profile | Lumus{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/css/dashboard.css" />
+{% endblock %}
+
+{% block content %}
+{% include "partials/dashboard-nav.njk" %}
+
+<main class="dashMain dashMain--narrow" id="main">
+	<h1 class="pageTitle">Your profile</h1>
+
+	{% if formError %}
+	<div class="formMessage formMessage--error" role="alert">
+		{{ errorIcon() }}
+		<p>{{ formError }}</p>
+	</div>
+	{% endif %}
+	{% if formSuccess %}
+	<div class="formMessage formMessage--success" role="status">
+		<p>{{ formSuccess }}</p>
+	</div>
+	{% endif %}
+
+	{# ---------- Avatar ---------- #}
+	<section class="card" aria-labelledby="avatar-heading">
+		<h2 id="avatar-heading" class="cardTitle">Avatar</h2>
+
+		<form class="avatarForm" method="post" action="/profile/avatar" enctype="multipart/form-data" data-avatar-form
+			data-max-bytes="2097152">
+			<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+
+			<div class="avatarPreviewRow">
+				<div data-avatar-current>
+					{{ avatar(user.avatarUrl, user.displayName, user.email, 'lg') }}
+				</div>
+				{# The preview is filled in by profile.js, hidden until a file is chosen #}
+				<img class="avatarPreview" alt="Preview of the selected avatar" width="96" height="96" hidden data-avatar-preview />
+
+				<div class="avatarControls">
+					<label class="field" for="avatar-file">
+						<span>Choose a picture</span>
+					</label>
+					<input id="avatar-file" class="fileInput" type="file" name="avatar"
+						accept="image/png,image/jpeg,image/webp" required
+						aria-describedby="avatar-hint avatar-error"
+						data-avatar-input {% if not avatarsEnabled %}disabled{% endif %} />
+					<p class="hint" id="avatar-hint">PNG, JPEG or WebP, up to 2 MB.</p>
+					<p class="fieldError" id="avatar-error" role="alert" hidden data-avatar-error></p>
+				</div>
+			</div>
+
+			{% if not avatarsEnabled %}
+			<p class="formMessage formMessage--note">
+				Avatar uploads are not available right now because image storage is not configured. Your initials are shown instead.
+			</p>
+			{% endif %}
+
+			<button class="button button--primary" type="submit" data-avatar-submit {% if not avatarsEnabled %}disabled{% endif %}>
+				Upload avatar
+			</button>
+		</form>
+	</section>
+
+	{# ---------- Display name ---------- #}
+	<section class="card" aria-labelledby="name-heading">
+		<h2 id="name-heading" class="cardTitle">Details</h2>
+
+		<form class="stackForm" method="post" action="/profile">
+			<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+
+			<label class="field" for="displayName">
+				<span>Display name</span>
+			</label>
+			<input id="displayName" type="text" name="displayName" required minlength="1" maxlength="50"
+				autocomplete="name" value="{{ user.displayName }}" aria-describedby="displayName-hint" />
+			<p class="hint" id="displayName-hint">1 to 50 characters.</p>
+
+			<div class="field">
+				<span id="email-label">Email</span>
+				<p class="readonlyValue" aria-labelledby="email-label">{{ user.email }}</p>
+			</div>
+
+			<p class="subtle">Member since {{ user.memberSince }}</p>
+
+			<div class="actionRow">
+				<button class="button button--primary" type="submit">Save changes</button>
+				<a class="button button--secondary" href="/home">Back to dashboard</a>
+			</div>
+		</form>
+	</section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/profile.js"></script>
+{% endblock %}

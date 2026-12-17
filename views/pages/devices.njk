@@ -1,0 +1,101 @@
+{% extends "layouts/base.njk" %}
+
+{#
+  Connect your Mac, at GET /devices (and the response of POST /devices/pair). Variables expected:
+
+    devices            array of { deviceId, name, createdAt, lastSeenAt }. Dates as ISO strings preferably.
+    pairingCode        string (6 characters) or null
+    pairingExpiresAt   ISO string or null
+    csrfToken
+    formError          string, optional, for example when a revoke failed
+#}
+
+{% set navCurrent = 'devices' %}
+
+{% block title %}Connect your Mac | Lumus{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/css/dashboard.css" />
+{% endblock %}
+
+{% block content %}
+{% include "partials/dashboard-nav.njk" %}
+
+<main class="dashMain dashMain--narrow" id="main">
+	<h1 class="pageTitle">Connect your Mac</h1>
+	<p class="lead">Lumus lives on your desktop and watches which apps you use, so your pet can react. Pair it with your account in a few steps.</p>
+
+	{% if formError %}
+	<p class="formMessage formMessage--error" role="alert">{{ formError }}</p>
+	{% endif %}
+
+	{# ---------- Steps + pairing code ---------- #}
+	<section class="card" aria-labelledby="steps-heading">
+		<h2 id="steps-heading" class="cardTitle">How to pair</h2>
+
+		<ol class="steps">
+			<li><a href="/download">Download</a>, install and open the <strong>Lumus</strong> app on your Mac. Its icon appears in the menu bar.</li>
+			<li>Press <strong>Generate pairing code</strong> below.</li>
+			<li>In the Lumus menu bar app, open <strong>Settings</strong> and type the code into <strong>Pairing code</strong>.</li>
+			<li>Your Mac shows up in the list below, and your pet starts reacting to your day.</li>
+		</ol>
+
+		<form class="pairForm" method="post" action="/devices/pair">
+			<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+			<button class="button button--primary" type="submit">
+				{{ 'Generate a new code' if pairingCode else 'Generate pairing code' }}
+			</button>
+		</form>
+
+		{% if pairingCode %}
+		<div class="pairingBox" role="status" aria-live="polite">
+			<p class="pairingLabel" id="pairing-label">Your pairing code</p>
+			<p class="pairingCode" aria-labelledby="pairing-label" data-pairing-code>{{ pairingCode }}</p>
+			{% if pairingExpiresAt %}
+			<p class="subtle">
+				Expires at <time datetime="{{ pairingExpiresAt }}" data-pairing-expiry>{{ pairingExpiresAt }}</time>
+				<span data-pairing-countdown></span>.
+				The code works once.
+			</p>
+			{% endif %}
+		</div>
+		{% endif %}
+	</section>
+
+	{# ---------- Devices ---------- #}
+	<section class="card" aria-labelledby="devices-heading">
+		<h2 id="devices-heading" class="cardTitle">Your devices</h2>
+
+		{% if devices and devices.length %}
+		<ul class="deviceList">
+			{% for device in devices %}
+			<li class="deviceItem">
+				<div class="deviceText">
+					<p class="deviceName">{{ device.name }}</p>
+					<p class="subtle">
+						Paired <time datetime="{{ device.createdAt }}" data-local-time>{{ device.createdAt }}</time>
+						<span aria-hidden="true">&middot;</span>
+						Last seen <time datetime="{{ device.lastSeenAt }}" data-local-time>{{ device.lastSeenAt }}</time>
+					</p>
+				</div>
+
+				<form method="post" action="/devices/{{ device.deviceId | urlencode }}/revoke"
+					data-confirm="Revoke {{ device.name }}? It will stop syncing until you pair it again.">
+					<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+					<button class="button button--danger" type="submit">
+						Revoke<span class="visuallyHidden"> {{ device.name }}</span>
+					</button>
+				</form>
+			</li>
+			{% endfor %}
+		</ul>
+		{% else %}
+		<p class="emptyNote">No devices connected yet.</p>
+		{% endif %}
+	</section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/devices.js"></script>
+{% endblock %}

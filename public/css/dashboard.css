@@ -1,0 +1,776 @@
+/* Signed-in pages: /home, /profile, /devices.
+   Same palette as the auth pages: ink #171b27, deep #252738, violet #6b5a8e, soft #f1eff6.
+   Sections: layout, cards, buttons, forms, pet, health, stats, avatar, devices, motion. */
+
+body:has(.dashHeader) {
+	background: #f1eff6;
+	color: #171b27;
+}
+
+.visuallyHidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Visible keyboard focus everywhere on these pages */
+.dashHeader a:focus-visible,
+.dashMain a:focus-visible,
+.dashMain button:focus-visible,
+.dashHeader button:focus-visible,
+.dashMain input:focus-visible {
+	outline: 3px solid #6b5a8e;
+	outline-offset: 2px;
+}
+
+/* ---------- Layout ---------- */
+.dashHeader {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.5rem;
+	padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
+	background: #252738;
+	color: #fff;
+}
+
+.dashBrand {
+	color: #fff;
+	font-family: 'Permanent Marker', cursive;
+	font-size: 1.5rem;
+	letter-spacing: 0.04em;
+	text-decoration: none;
+}
+
+.dashNav {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+}
+
+.dashNav a {
+	padding: 0.5rem 0.85rem;
+	border-radius: 0.4rem;
+	color: #d9d4e8;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.dashNav a:hover {
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff;
+}
+
+.dashNav a[aria-current='page'] {
+	background: rgba(255, 255, 255, 0.16);
+	color: #fff;
+}
+
+.dashHeader a:focus-visible,
+.dashHeader button:focus-visible {
+	outline-color: #dccdff;
+}
+
+.dashMain {
+	width: min(100%, 72rem);
+	margin: 0 auto;
+	padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+.dashMain--narrow {
+	width: min(100%, 44rem);
+	display: grid;
+	gap: 1.25rem;
+}
+
+.dashGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.25rem;
+}
+
+/* Pet card spans the full first row on wide screens */
+.petCard {
+	grid-column: 1 / -1;
+}
+
+.pageTitle,
+.cardTitle,
+.petName {
+	font-family: 'Permanent Marker', cursive;
+	font-weight: 400;
+}
+
+.pageTitle {
+	margin: 0;
+	font-size: clamp(2rem, 5vw, 2.6rem);
+	line-height: 1.1;
+}
+
+.cardTitle {
+	margin: 0 0 1rem;
+	font-size: 1.4rem;
+}
+
+.subTitle {
+	margin: 1.25rem 0 0.5rem;
+	font-size: 0.95rem;
+}
+
+.lead {
+	margin: 0;
+	color: #4b4960;
+	line-height: 1.55;
+}
+
+.subtle,
+.hint {
+	margin: 0;
+	color: #5c5a6b;
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+
+.hint {
+	margin-top: 0.25rem;
+}
+
+.emptyNote {
+	margin: 0;
+	color: #5c5a6b;
+}
+
+/* ---------- Cards ---------- */
+.card {
+	min-width: 0;
+	padding: clamp(1.1rem, 3vw, 1.75rem);
+	border-radius: 0.75rem;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(23, 27, 39, 0.1);
+}
+
+.petCard {
+	display: grid;
+	grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+	align-items: center;
+	gap: 1.5rem 2rem;
+}
+
+.hatchForm {
+	grid-column: 1 / -1;
+	padding-top: 1.25rem;
+	border-top: 1px solid #e4e1ec;
+}
+
+/* ---------- Buttons ---------- */
+.button {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	padding: 0.55rem 1.1rem;
+	border: 1.5px solid transparent;
+	border-radius: 0.4rem;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.button--primary {
+	background: #252738;
+	color: #fff;
+}
+
+.button--primary:hover {
+	background: #34374f;
+}
+
+.button--secondary {
+	border-color: #dcd9e5;
+	background: #fff;
+	color: #171b27;
+}
+
+.button--secondary:hover {
+	border-color: #b9b3cc;
+	background: #f8f7fb;
+}
+
+.button--ghost {
+	border-color: rgba(255, 255, 255, 0.35);
+	background: transparent;
+	color: #fff;
+}
+
+.button--ghost:hover {
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.button--danger {
+	border-color: #f3c4cc;
+	background: #fff;
+	color: #a31f33;
+}
+
+.button--danger:hover {
+	background: #fdf0f2;
+}
+
+.button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.actionRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1.25rem;
+}
+
+/* ---------- Forms ---------- */
+.stackForm,
+.avatarForm {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.dashMain .field {
+	display: grid;
+	gap: 0.4rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.dashMain input[type='text'],
+.dashMain input[type='file'] {
+	width: 100%;
+	min-height: 48px;
+	padding: 0.65rem 0.85rem;
+	border: 1.5px solid #dcd9e5;
+	border-radius: 0.4rem;
+	background: #fff;
+	color: #171b27;
+	font: inherit;
+}
+
+.dashMain input[type='text']:focus {
+	border-color: #6b5a8e;
+	box-shadow: 0 0 0 3px rgba(107, 90, 142, 0.18);
+}
+
+.dashMain input:disabled {
+	background: #f1eff6;
+	color: #6a6878;
+	cursor: not-allowed;
+}
+
+.dashMain input[aria-invalid='true'] {
+	border-color: #c2263d;
+}
+
+.inlineFormRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.inlineFormRow input {
+	flex: 1 1 14rem;
+}
+
+.readonlyValue {
+	margin: 0;
+	padding: 0.65rem 0.85rem;
+	border-radius: 0.4rem;
+	background: #f1eff6;
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.fieldError {
+	display: flex;
+	margin: 0.25rem 0 0;
+	color: #c2263d;
+	font-size: 0.85rem;
+	font-weight: 500;
+}
+
+.fieldError[hidden] {
+	display: none;
+}
+
+.formMessage {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0.75rem 0.9rem;
+	border-radius: 0.4rem;
+	font-size: 0.9rem;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.formMessage p {
+	margin: 0;
+}
+
+.formMessage--error {
+	border: 1px solid #f3c4cc;
+	border-left: 4px solid #c2263d;
+	background: #fdf0f2;
+	color: #8f1b2d;
+}
+
+.formMessage--success {
+	border: 1px solid #bfe3cb;
+	border-left: 4px solid #2f9e5a;
+	background: #eefaf2;
+	color: #1d6b3d;
+}
+
+.formMessage--note {
+	border: 1px solid #dcd3ee;
+	border-left: 4px solid #6b5a8e;
+	background: #f6f3fb;
+	color: #4a3d66;
+}
+
+.formMessage .errorIcon {
+	width: 1.05rem;
+	height: 1.05rem;
+	flex-shrink: 0;
+	margin-top: 0.1rem;
+}
+
+/* ---------- Pet ---------- */
+.petStage {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(circle at 50% 40%, #fff, #ece8f6);
+}
+
+.pet {
+	width: 85%;
+	height: auto;
+	overflow: visible;
+}
+
+.petName {
+	margin: 0;
+	font-size: clamp(1.8rem, 4vw, 2.4rem);
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+}
+
+.petMessage {
+	margin: 0.5rem 0 1rem;
+	color: #4b4960;
+	line-height: 1.5;
+}
+
+.aliveFor {
+	margin: 1rem 0 0;
+}
+
+/* Colour per mood: --skin is the body, --accent the cheeks, antenna bulb and so on */
+.pet--happy   { --skin: #ffc94d; --skin-dark: #f0a81c; --accent: #ff8fa3; --ink: #3a2a14; }
+.pet--content { --skin: #8fd3a8; --skin-dark: #5fb683; --accent: #ffb3b3; --ink: #1f3a2a; }
+.pet--sad     { --skin: #8fb4e8; --skin-dark: #6a92cf; --accent: #8fb4e8; --ink: #1c2c4a; }
+.pet--mad     { --skin: #f27a6b; --skin-dark: #d4503f; --accent: #f27a6b; --ink: #4a1410; }
+.pet--dead    { --skin: #b9b6c4; --skin-dark: #9a97a8; --accent: #b9b6c4; --ink: #3a3846; }
+.pet--egg     { --skin: #f4eadb; --skin-dark: #d9c9ae; --accent: #c7b9e6; --ink: #3a3846; }
+
+.pet { color: var(--skin-dark); }
+.petSkin { fill: var(--skin); stroke: var(--skin-dark); stroke-width: 3; }
+.petFoot { fill: var(--skin-dark); }
+.petBulb { fill: var(--accent); stroke: var(--skin-dark); stroke-width: 2; }
+.petShadow { fill: rgba(23, 27, 39, 0.12); }
+.petEye { fill: var(--ink); }
+.petCheek { fill: var(--accent); opacity: 0.75; }
+.petMouth,
+.petBrow,
+.petX {
+	stroke: var(--ink);
+	stroke-width: 5;
+	stroke-linecap: round;
+}
+.petBrow--mad { stroke-width: 6; }
+.petTear { fill: #7fc4ff; stroke: #4a9be0; stroke-width: 1.5; }
+.eggShell { fill: var(--skin); stroke: var(--skin-dark); stroke-width: 3; }
+.eggSpot { fill: var(--accent); opacity: 0.8; }
+
+/* The antenna sags when the pet is down */
+.pet--sad .petAntenna,
+.pet--dead .petAntenna {
+	transform: rotate(-35deg);
+	transform-origin: 100px 40px;
+}
+
+.pet--dead .petBody {
+	opacity: 0.9;
+}
+
+/* Gentle idle animation, one per mood. All of it is switched off for reduced motion below. */
+.petBody,
+.petShadow {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+
+.pet--happy .petBody   { animation: petBounce 1.6s ease-in-out infinite; }
+.pet--content .petBody { animation: petBob 3.2s ease-in-out infinite; }
+.pet--sad .petBody     { animation: petSway 4.5s ease-in-out infinite; }
+.pet--mad .petBody     { animation: petShake 0.6s ease-in-out infinite; }
+.pet--egg .petBody     { animation: petWobble 3s ease-in-out infinite; }
+/* dead: no animation on purpose */
+
+@keyframes petBounce {
+	0%, 100% { transform: translateY(0) scale(1, 1); }
+	50%      { transform: translateY(-8px) scale(0.98, 1.03); }
+}
+
+@keyframes petBob {
+	0%, 100% { transform: translateY(0); }
+	50%      { transform: translateY(-4px); }
+}
+
+@keyframes petSway {
+	0%, 100% { transform: rotate(-1.5deg); }
+	50%      { transform: rotate(1.5deg); }
+}
+
+@keyframes petShake {
+	0%, 100% { transform: translateX(0); }
+	25%      { transform: translateX(-2px); }
+	75%      { transform: translateX(2px); }
+}
+
+@keyframes petWobble {
+	0%, 100% { transform: rotate(-3deg); }
+	50%      { transform: rotate(3deg); }
+}
+
+/* Mood badge */
+.moodBadge {
+	display: inline-block;
+	margin: 0.4rem 0 0;
+	padding: 0.2rem 0.75rem;
+	border-radius: 999px;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.moodBadge--happy   { background: #fff0c4; color: #6b4a00; }
+.moodBadge--content { background: #daf3e3; color: #1d5a37; }
+.moodBadge--sad     { background: #dde9fb; color: #234a86; }
+.moodBadge--mad     { background: #fde0dc; color: #8f2418; }
+.moodBadge--dead    { background: #e6e4ec; color: #3a3846; }
+
+/* ---------- Health bar ---------- */
+.healthLabelRow {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 0.35rem;
+	font-weight: 700;
+}
+
+.healthValue {
+	font-variant-numeric: tabular-nums;
+}
+
+.healthTrack {
+	height: 1rem;
+	overflow: hidden;
+	border-radius: 999px;
+	background: #e4e1ec;
+}
+
+.healthFill {
+	height: 100%;
+	min-width: 0;
+	border-radius: inherit;
+	background: #2f9e5a;
+	transition: width 600ms ease;
+}
+
+.healthFill--happy   { background: #2f9e5a; }
+.healthFill--content { background: #6bb84a; }
+.healthFill--sad     { background: #e0a21c; }
+.healthFill--mad     { background: #d4503f; }
+.healthFill--dead    { background: #9a97a8; }
+
+/* ---------- Today stats ---------- */
+.statGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.stat {
+	padding: 0.9rem 1rem;
+	border-radius: 0.5rem;
+}
+
+.stat dt {
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.stat dd {
+	margin: 0.2rem 0 0;
+	font-size: 2rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.stat .unit {
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.stat--good { background: #eefaf2; color: #1d6b3d; }
+.stat--bad  { background: #fdf0f2; color: #8f1b2d; }
+
+.distractionList {
+	display: grid;
+	gap: 0.4rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.distractionList li {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.4rem;
+	background: #f6f3fb;
+}
+
+.distractionDomain {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-weight: 600;
+}
+
+.distractionMinutes {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Avatar and profile ---------- */
+.avatar {
+	display: inline-grid;
+	flex-shrink: 0;
+	place-items: center;
+	overflow: hidden;
+	border-radius: 50%;
+	background: #6b5a8e;
+	color: #fff;
+	font-family: 'Permanent Marker', cursive;
+}
+
+.avatar--sm { width: 2.25rem; height: 2.25rem; font-size: 0.95rem; }
+.avatar--md { width: 3.5rem; height: 3.5rem; font-size: 1.3rem; }
+.avatar--lg { width: 6rem; height: 6rem; font-size: 2.2rem; }
+
+.avatar img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.profileSummary {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.profileText {
+	min-width: 0;
+}
+
+.profileText p {
+	margin: 0;
+}
+
+.profileName {
+	font-size: 1.2rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.profileEmail {
+	margin-bottom: 0.25rem;
+	color: #4b4960;
+	overflow-wrap: anywhere;
+}
+
+.avatarPreviewRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 1.25rem;
+}
+
+.avatarPreview {
+	width: 6rem;
+	height: 6rem;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.avatarPreview[hidden],
+[data-avatar-current][hidden] {
+	display: none;
+}
+
+.avatarControls {
+	flex: 1 1 14rem;
+	min-width: 0;
+}
+
+/* ---------- Devices ---------- */
+.steps {
+	margin: 0 0 1.25rem;
+	padding-left: 1.4rem;
+	line-height: 1.6;
+}
+
+.steps li + li {
+	margin-top: 0.4rem;
+}
+
+.pairingBox {
+	margin-top: 1.25rem;
+	padding: 1.25rem;
+	border: 2px dashed #b9b3cc;
+	border-radius: 0.75rem;
+	background: #f6f3fb;
+	text-align: center;
+}
+
+.pairingLabel {
+	margin: 0;
+	font-weight: 600;
+}
+
+.pairingCode {
+	margin: 0.4rem 0 0.6rem;
+	font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	font-size: clamp(2rem, 11vw, 3.5rem);
+	font-weight: 700;
+	letter-spacing: 0.25em;
+	/* trailing letter-spacing would push the code off centre */
+	padding-left: 0.25em;
+	user-select: all;
+	overflow-wrap: anywhere;
+}
+
+.deviceList {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.deviceItem {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1rem;
+	padding: 0.9rem 1rem;
+	border: 1px solid #e4e1ec;
+	border-radius: 0.5rem;
+}
+
+.deviceText {
+	min-width: 0;
+}
+
+.deviceName {
+	margin: 0 0 0.2rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+	.dashGrid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.petCard {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: stretch;
+	}
+
+	.petStage {
+		width: min(100%, 14rem);
+		justify-self: center;
+	}
+
+	.logoutForm {
+		margin-left: auto;
+	}
+
+	.dashNav {
+		order: 3;
+		flex-basis: 100%;
+	}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+	.petBody,
+	.petShadow {
+		animation: none !important;
+	}
+
+	.healthFill,
+	.button {
+		transition: none;
+	}
+}
+
+/* Live updates indicator (public/js/live.js) */
+.liveStatus {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin: 0 0 0.75rem;
+	padding: 0.2rem 0.7rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	background: #f3f1f6;
+	color: #6b6878;
+}
+.liveStatus::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+.liveStatus--on { background: #eefaf2; color: #1d6b3d; }
+.liveStatus--on::before { animation: livePulse 2s ease-in-out infinite; }
+@keyframes livePulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .liveStatus--on::before { animation: none; } }

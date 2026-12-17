@@ -6,15 +6,22 @@ require('dotenv').config();
 
 import authRoutes from './AuthService/AuthService';
 
-const userRoutes = require('./userService/userService')
-
 import adminRoutes from './AdminService/AdminService';
+
+import petRoutes from './PetService/PetService'; // Mac app API
+
+
+import {attachLiveSockets} from './LiveService/liveSockets'; // WebSockets: live dashboard + Mac app sync
 
 import webRoutes from './WebService/WebService'; // the Lumus website pages
 
 import nunjucks from 'nunjucks';
 
 const path = require('path');
+
+import { createHash, timingSafeEqual } from 'node:crypto';
+
+import { rateLimit } from './AuthService/rateLimiter';
 
 
 
@@ -33,16 +40,26 @@ import passport from './AuthService/passport';
 /// api key middleware flexible due to public api routes for future users calls for modding etc 
 // i want user data to be fetchable to anyone if they create a custom key for themselves (#todo)
 
+// Refuse to boot without a real key. Before, an unset API_KEY made `undefined == undefined` true,
+// so every request was let in.
+const API_KEY = process.env.API_KEY;
+if (typeof API_KEY !== 'string' || API_KEY.length < 10) {
+    console.error('API_KEY is missing or shorter than 10 characters. Set a long random value in .env (openssl rand -hex 32).');
+    process.exit(1);
+}
+
+const sha256 = (value: string) => createHash('sha256').update(value).digest();
+
 const requireApiKey = ((req: Request, res: Response, next: NextFunction) => {
    
     // Passport // also bypass we dont need auth here thank you regex
     if (/^\/(google|github)(\/callback)?$/.test(req.path) || req.path === '/failed') return next();
 
     const key = req.get('API-Key');
-    if (key == process.env.API_KEY) { next(); }
-    else { res.status(401).json({ "Error": "unauthorized" }); }
+    // hash both so the lengths match for timingSafeEqual and the comparison time leaks nothing
+    if (typeof key === 'string' && timingSafeEqual(sha256(key), sha256(API_KEY))) { return next(); }
+    return res.status(401).json({ "Error": "unauthorized" });
 })
-
 
 
 ////////////////////////
@@ -56,6 +73,20 @@ const express = require('express');
 const app = express();
 
 const port = process.env.PORT;
+
+// Behind a reverse proxy (Render, nginx...) set TRUST_PROXY, e.g. 1 for one proxy hop, or a subnet list.
+// Use a hop count or subnet list, never `true`. Off by default: trusting X-Forwarded-For without a proxy lets clients fake their IP and dodge rate limits.
+function trustProxySetting(): number | string | false {
+    const value = (process.env.TRUST_PROXY ?? '').trim();
+    if (!value || value === 'false') return false;
+    // `true` would trust every X-Forwarded-For entry, so any client could pick the IP the limits see
+    if (value === 'true') {
+        console.error('TRUST_PROXY=true is not allowed. Use the number of proxy hops (e.g. 1) or a subnet list.');
+        process.exit(1);
+    }
+    return /^\d+$/.test(value) ? Number(value) : value;
+}
+app.set('trust proxy', trustProxySetting());
 
 
 // views/ templates (.njk), autoescape so user data can't inject html
@@ -83,10 +114,10 @@ app.use(cookieParser()); // fills req.cookies so i dont need to make a custom pa
 
 app.use(passport.initialize());
 
-app.use('/auth', requireApiKey,authRoutes)
+app.use('/auth', requireApiKey, rateLimit(120, 10 * 60 * 1000), authRoutes) // per IP; the routes add per-email limits
 
-app.use('/user',requireApiKey, userRoutes)
 
+app.use('/api/v1', petRoutes) // Mac app: Bearer device token, no API key, must come before webRoutes
 
 app.use('/admin', adminRoutes) // login/logout are open, the router's guard blocks the rest of /admin
 
@@ -104,10 +135,18 @@ app.use((req: Request, res: Response) => {
     res.status(404).render('pages/error.njk', {status: 404});
 });
 
-// 500 
+// 500 (and 400 for bodies that can't be parsed)
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-    console.error(err);
-    res.status(500).render('pages/error.njk', {status: 500}, (renderErr: any, html: string) => {
+    const badBody = err?.type === 'entity.parse.failed' || err?.type === 'entity.too.large';
+    const status = badBody ? 400 : 500;
+    if (!badBody) console.error(err);
+
+    // the Mac app expects JSON, not an html page
+    if (req.path.startsWith('/api/v1')) {
+        return res.status(status).json({success: false, error: badBody ? 'Invalid request body.' : 'Server error.'});
+    }
+
+    res.status(status).render('pages/error.njk', {status}, (renderErr: any, html: string) => {
         // if the error page itself breaks fall back to the plain static one
         if (renderErr) return res.sendFile(path.join(__dirname, 'public/500.html'));
         res.send(html);
@@ -120,7 +159,19 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 // to make sure api key is set all env values are valid and exist etc
 
 
-app.listen(port, ()=>{console.log(`Lumus server running on ${port}`);});
+// Express 5 passes listen errors (e.g. the port is already taken) to this callback
+// instead of throwing, so without this check we'd claim to be running when we aren't.
+const server = app.listen(port, (err?: Error) => {
+    if (err) {
+        const inUse = (err as NodeJS.ErrnoException).code === 'EADDRINUSE';
+        console.error(inUse
+            ? `Port ${port} is already in use. Stop the other process (lsof -nP -iTCP:${port} -sTCP:LISTEN) or set a different PORT in .env.`
+            : `Lumus server failed to start: ${err.message}`);
+        process.exit(1);
+    }
+    console.log(`Lumus server running on http://localhost:${port}`);
+});
+attachLiveSockets(server); // /live and /api/v1/live share the HTTP port
 
 
 

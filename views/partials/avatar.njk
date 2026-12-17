@@ -1,0 +1,20 @@
+{#
+    avatar(avatarUrl, displayName, email, size)
+    avatarUrl    string or null.
+    displayName  string or empty.
+    email        string, fallback for the initials when there is no displayName.
+    size         optional CSS modifier.
+#}
+{% macro avatar(avatarUrl, displayName, email, size) %}
+{% set label = (displayName or email or '?') | trim %}
+{% set words = label.split(' ') %}
+{% set firstLetter = words[0][0] if words[0] else '?' %}
+{% set lastLetter = words[words.length - 1][0] if words.length > 1 and words[words.length - 1] else '' %}
+<span class="avatar avatar--{{ size or 'md' }}">
+	{% if avatarUrl %}
+	<img src="{{ avatarUrl }}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer" data-avatar-image />
+	{% else %}
+	<span class="avatarInitials" aria-hidden="true">{{ (firstLetter + lastLetter) | upper }}</span>
+	{% endif %}
+</span>
+{% endmacro %}

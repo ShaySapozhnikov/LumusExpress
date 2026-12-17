@@ -53,6 +53,7 @@
 
 			{% if step == 'email' %}
 			<form class="emailForm" method="post" action="{{ action }}" novalidate data-busy-form>
+				<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
 				<input type="hidden" name="intent" value="send" />
 				<label class="field">
 					<span>Email</span>
@@ -74,6 +75,7 @@
 
 			{% elif step == 'code' %}
 			<form class="emailForm" method="post" action="{{ action }}" novalidate data-busy-form data-code-form>
+				<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
 				<input type="hidden" name="intent" value="verify" />
 				<input type="hidden" name="email" value="{{ email }}" />
 
@@ -109,6 +111,7 @@
 			<div class="switchPrompt">
 				Didn't get it? Check your spam folder or
 				<form class="inlineForm" method="post" action="{{ action }}">
+					<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
 					<input type="hidden" name="intent" value="resend" />
 					<input type="hidden" name="email" value="{{ email }}" />
 					<button type="submit" class="inlineLink" data-resend {% if startCooldown %}data-cooldown="30"{% endif %}>resend code</button>
@@ -123,6 +126,7 @@
 
 			{% elif step == 'password' %}
 			<form class="emailForm" method="post" action="{{ action }}" novalidate data-busy-form>
+				<input type="hidden" name="_csrf" value="{{ csrfToken }}" />
 				<input type="hidden" name="intent" value="reset" />
 				<input type="hidden" name="code" value="{{ code }}" />
 				<input type="email" name="email" autocomplete="username" value="{{ email }}" hidden />

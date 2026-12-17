@@ -1,27 +1,62 @@
 {% extends "layouts/base.njk" %}
+{% from "partials/avatar.njk" import avatar %}
 
-{% block title %}Home | Lumus{% endblock %}
+{#
+  Dashboard at GET /home. Variables expected from the route:
+
+    user    { displayName, email, avatarUrl (string or null), memberSince }
+    pet     { name, health (int 0-100), mood, aliveFor (text), bornAt (ISO), isDead } or null
+    today   { productiveMinutes, distractingMinutes, topDistractions: [{ domain, minutes }] }
+    csrfToken
+    formError  (optional) message shown when hatching failed, for example an invalid name
+
+  The "hatch a new egg" form is shown when pet is null or pet.isDead.
+  The pet and Today cards are partials so LiveService can push fresh copies (see public/js/live.js).
+#}
+
+{% set navCurrent = 'home' %}
+
+{% block title %}Dashboard | Lumus{% endblock %}
 
 {% block head %}
-<style>
-	.homePage {
-		max-width: 40rem;
-		margin: 0 auto;
-		padding: 2rem 1rem;
-	}
+<link rel="stylesheet" href="/css/dashboard.css" />
+{% endblock %}
 
-	.homePage pre {
-		overflow-x: auto;
-	}
-</style>
+{% block scripts %}
+<script src="/js/live.js" defer></script>
 {% endblock %}
 
 {% block content %}
-<main class="homePage">
-	{% if user %}
-	<h1>Welcome{% if user.username %}, {{ user.username }}{% endif %}</h1>
+{% include "partials/dashboard-nav.njk" %}
 
-	<pre>{{ user | dump(2) }}</pre>
-	{% endif %}
+<main class="dashMain" id="main">
+	<h1 class="visuallyHidden">Your Lumus dashboard</h1>
+	{# filled in by public/js/live.js; role=status announces "Live" / "Reconnecting" politely #}
+	<p class="liveStatus" data-live-status role="status" hidden></p>
+
+	<div class="dashGrid">
+		{% include "partials/home-pet-card.njk" %}
+
+		{% include "partials/home-today-card.njk" %}
+
+		{# ---------- Profile summary ---------- #}
+		<section class="card profileCard" aria-labelledby="profile-heading">
+			<h2 id="profile-heading" class="cardTitle">Your profile</h2>
+
+			<div class="profileSummary">
+				{{ avatar(user.avatarUrl, user.displayName, user.email, 'lg') }}
+				<div class="profileText">
+					<p class="profileName">{{ user.displayName or 'No name set yet' }}</p>
+					<p class="profileEmail">{{ user.email }}</p>
+					<p class="subtle">Member since {{ user.memberSince }}</p>
+				</div>
+			</div>
+
+			<div class="actionRow">
+				<a class="button button--secondary" href="/profile">Edit profile</a>
+				<a class="button button--secondary" href="/devices">Connect your Mac</a>
+			</div>
+		</section>
+	</div>
 </main>
 {% endblock %}

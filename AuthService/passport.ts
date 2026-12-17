@@ -5,6 +5,10 @@ const bcrypt = require('bcryptjs');
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { createUser, getUserData } from "../userService/userServiceFunctions";
+import { cleanEmail, dummyPasswordCheck, isString, passwordProblem } from "./security";
+import { globalFailedLogins } from "./rateLimiter";
+
+const GENERIC_LOGIN_FAILURE = "Invalid email or password.";
 
 
 
@@ -35,29 +39,27 @@ passport.use(new GithubStrategy(
 
     //translated to a fetch 
     try{
-      const fuckingEmails =  await fetch("https://api.github.com/user/emails",
+      const emailsResponse = await fetch("https://api.github.com/user/emails",
         {
           headers:{
             Accept: "application/vnd.github+json",
             Authorization: `Bearer ${accessToken}`
             // don't need version.
           }
-
-
         }
       );
-      if (!fuckingEmails.ok) return done(null, false);
+      if (!emailsResponse.ok) return done(null, false);
 
+      const emails = await emailsResponse.json();
+      if (!Array.isArray(emails)) return done(null, false);
 
-      const emails  = await fuckingEmails.json();
-      
-      // thank you js for building this thank god 
+      // only a primary AND verified address counts: GitHub lets people add emails they don't own
+      // (unverified), and trusting one would let them take over that person's account here
+      const primary = emails.find((e:any) => e?.primary === true && e?.verified === true);
+      const email = cleanEmail(primary?.email);
+      if (!email) return done(null, false);
 
-      var userPrimaryEmail = emails.find((email:any) => email.primary == true);
-      //console.log(userPrimaryEmail.email);
-
-      profile.email = userPrimaryEmail.email;
-  
+      profile.email = email;
     }catch(err){
       return done(err)
     }
@@ -83,7 +85,12 @@ passport.use(new GoogleStrategy({
     // frontend cookie way i don't want to rely on third party sessions.
     // i wish i could just remove them but it breaks the methods order for the other parameter.
 
-    //just get null for error or google profile on callback.
+    // refuse addresses Google hasn't verified, and always lowercase so one person can't end up with two accounts
+    const email = cleanEmail(profile?.email);
+    const verified = profile?.email_verified === true || profile?.email_verified === 'true';
+    if (!email || !verified) return done(null, false);
+
+    profile.email = email;
     return done(null, profile);
   }
   
@@ -98,6 +105,7 @@ passport.use(new GoogleStrategy({
 
 
 
+// passport-local hands us whatever is in the request body, so objects must be refused here
 passport.use('email-signup', new LocalStrategy(
   {
     usernameField: "email" 
@@ -106,8 +114,13 @@ passport.use('email-signup', new LocalStrategy(
   
   // cb = (err,profile,:any)
 
-  async function(email:string, password:string, cb) {
+  async function(rawEmail:string, password:string, cb) {
     try{
+      const email = cleanEmail(rawEmail);
+      if (!email) return cb(null, false, {message: "Enter a valid email address."});
+      const problem = passwordProblem(password);
+      if (problem) return cb(null, false, {message: problem});
+
       var existingUser = await getUserData(email);
       if (existingUser){return cb(null, false, {message: "account already Exists with this email address"})}
 
@@ -129,29 +142,36 @@ passport.use('email-login', new LocalStrategy(
 
   },
 
-  async function (email:string,password:string, cb) {
+  async function (rawEmail:string,password:string, cb) {
+    // one message for every failure: wrong password, unknown email, or an account that has no password
+    // (OAuth). Different messages would tell an attacker which emails are registered and how.
+    const failed = () => { globalFailedLogins.record(); return cb(null, false, {message: GENERIC_LOGIN_FAILURE}); };
+
     try{
+      // global brake over all IPs and emails; stops a distributed password-guessing run (and saves bcrypt CPU)
+      if (globalFailedLogins.isFull()) return cb(null, false, {message: 'Too many sign-in attempts. Please try again in a few minutes.'});
+
+      const email = cleanEmail(rawEmail);
+      if (!email || !isString(password)) return failed();
+
       var User = await getUserData(email);
-      if (!User){
-        return cb(null, false, {message: "Account does not exist with this email please sign up."});
+
+      // always spend the time of a real bcrypt check, so response time doesn't reveal who has an account
+      if (!User || !isString(User.password)) {
+        await dummyPasswordCheck(password);
+        return failed();
       }
 
+      const ismatch = await bcrypt.compare(password,User.password);
+      if (!ismatch) return failed();
 
       // catch this in app and redirect user to acc email verification!
       // if cb == "NotVerified" ==> redirect to /verifyAccount
+      // (only after the password was right, so this can't be used to probe for unverified accounts)
       if(!User.emailVerified){return cb(null,false,{message:"NotVerified"})} 
 
-      if(!User.password){return cb(null, false, {message: "Please sign in using your original sign in method."});}
-      
-      
-      const ismatch = await bcrypt.compare(password,User.password);
+      return cb(null,User);
 
-      if (ismatch){
-        return cb(null,User);
-      }else{
-        return cb(null,false,{message:"invalid email or password try again"});
-      }
-  
     }catch(err){
       return cb(err);
     }

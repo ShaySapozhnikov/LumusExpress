@@ -1,0 +1,64 @@
+{#
+  Lumus, drawn as inline SVG. An original blob creature with a different face and colour per mood.
+
+#}
+{% macro petFigure(mood) %}
+{% set m = mood if mood in ['happy', 'content', 'sad', 'mad', 'dead'] else 'content' %}
+<svg class="pet pet--{{ m }}" viewBox="0 0 200 200" role="presentation" aria-hidden="true" focusable="false">
+	<ellipse class="petShadow" cx="100" cy="184" rx="52" ry="8" />
+
+	<g class="petBody">
+		{# little antenna, it droops when the pet is sad or dead #}
+		<g class="petAntenna">
+			<path d="M100 40 C100 28 104 22 110 18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+			<circle class="petBulb" cx="111" cy="16" r="7" />
+		</g>
+
+		{# blobby body #}
+		<path class="petSkin" d="M100 38 C150 38 176 76 176 120 C176 158 148 180 100 180 C52 180 24 158 24 120 C24 76 50 38 100 38 Z" />
+		<path class="petShine" d="M58 82 C64 66 78 56 92 54" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="7" stroke-linecap="round" />
+
+		{# stubby feet #}
+		<ellipse class="petFoot" cx="70" cy="178" rx="16" ry="8" />
+		<ellipse class="petFoot" cx="130" cy="178" rx="16" ry="8" />
+
+		{# face #}
+		<g class="petFace">
+			{% if m == 'happy' %}
+			<ellipse class="petEye" cx="74" cy="112" rx="9" ry="12" />
+			<ellipse class="petEye" cx="126" cy="112" rx="9" ry="12" />
+			<circle cx="77" cy="107" r="3.5" fill="#fff" />
+			<circle cx="129" cy="107" r="3.5" fill="#fff" />
+			<ellipse class="petCheek" cx="56" cy="134" rx="10" ry="6" />
+			<ellipse class="petCheek" cx="144" cy="134" rx="10" ry="6" />
+			<path class="petMouth" d="M84 130 C90 150 110 150 116 130 Z" fill="#7a2b3f" stroke-linejoin="round" />
+			{% elif m == 'content' %}
+			<ellipse class="petEye" cx="74" cy="114" rx="8" ry="10" />
+			<ellipse class="petEye" cx="126" cy="114" rx="8" ry="10" />
+			<circle cx="77" cy="110" r="3" fill="#fff" />
+			<circle cx="129" cy="110" r="3" fill="#fff" />
+			<ellipse class="petCheek" cx="56" cy="134" rx="9" ry="5" />
+			<ellipse class="petCheek" cx="144" cy="134" rx="9" ry="5" />
+			<path class="petMouth" d="M86 136 Q100 146 114 136" fill="none" />
+			{% elif m == 'sad' %}
+			<ellipse class="petEye" cx="74" cy="118" rx="8" ry="10" />
+			<ellipse class="petEye" cx="126" cy="118" rx="8" ry="10" />
+			<circle cx="76" cy="114" r="3" fill="#fff" />
+			<circle cx="128" cy="114" r="3" fill="#fff" />
+			<path class="petBrow" d="M60 98 L86 106 M140 98 L114 106" fill="none" />
+			<path class="petMouth" d="M86 148 Q100 136 114 148" fill="none" />
+			<path class="petTear" d="M64 128 C60 136 60 142 64 144 C68 142 68 136 64 128 Z" />
+			{% elif m == 'mad' %}
+			<ellipse class="petEye" cx="74" cy="116" rx="8" ry="9" />
+			<ellipse class="petEye" cx="126" cy="116" rx="8" ry="9" />
+			<path class="petBrow petBrow--mad" d="M58 98 L88 110 M142 98 L112 110" fill="none" />
+			<path class="petMouth" d="M82 148 L90 140 L100 148 L110 140 L118 148" fill="none" stroke-linejoin="round" />
+			{% else %}
+			{# dead #}
+			<path class="petX" d="M64 104 L84 124 M84 104 L64 124 M116 104 L136 124 M136 104 L116 124" fill="none" />
+			<path class="petMouth" d="M88 144 L112 144" fill="none" />
+			{% endif %}
+		</g>
+	</g>
+</svg>
+{% endmacro %}

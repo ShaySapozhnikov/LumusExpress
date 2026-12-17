@@ -1,0 +1,47 @@
+{
+  "_comment": "Shared by the server (PetService) and the Mac app (bundled copy). Matching: a domain matches if the visited host equals it or ends with '.' + it. App rules match the frontmost app's bundle id. Anything unmatched is 'neutral'.",
+  "version": 1,
+  "categories": {
+    "video":    { "label": "Video & streaming", "kind": "distracting" },
+    "social":   { "label": "Social media",      "kind": "distracting" },
+    "news":     { "label": "News & forums",     "kind": "distracting" },
+    "gaming":   { "label": "Games",             "kind": "distracting" },
+    "shopping": { "label": "Shopping",          "kind": "distracting" },
+    "dev":      { "label": "Development",       "kind": "productive" },
+    "work":     { "label": "Work & docs",       "kind": "productive" },
+    "learning": { "label": "Learning",          "kind": "productive" }
+  },
+  "domains": {
+    "youtube.com": "video", "youtu.be": "video", "netflix.com": "video", "twitch.tv": "video",
+    "hulu.com": "video", "disneyplus.com": "video", "primevideo.com": "video", "max.com": "video",
+    "tiktok.com": "social", "instagram.com": "social", "facebook.com": "social", "x.com": "social",
+    "twitter.com": "social", "snapchat.com": "social", "pinterest.com": "social", "threads.net": "social",
+    "bsky.app": "social", "linkedin.com": "social", "discord.com": "social", "web.whatsapp.com": "social",
+    "reddit.com": "news", "news.ycombinator.com": "news", "9gag.com": "news", "buzzfeed.com": "news",
+    "cnn.com": "news", "foxnews.com": "news", "bbc.com": "news", "dailymail.co.uk": "news",
+    "steampowered.com": "gaming", "store.steampowered.com": "gaming", "roblox.com": "gaming",
+    "chess.com": "gaming", "lichess.org": "gaming", "epicgames.com": "gaming", "poki.com": "gaming",
+    "amazon.com": "shopping", "ebay.com": "shopping", "aliexpress.com": "shopping", "temu.com": "shopping",
+    "shein.com": "shopping", "etsy.com": "shopping",
+    "github.com": "dev", "gitlab.com": "dev", "stackoverflow.com": "dev", "developer.apple.com": "dev",
+    "developer.mozilla.org": "dev", "npmjs.com": "dev", "localhost": "dev", "vercel.com": "dev",
+    "dash.cloudflare.com": "dev",
+    "docs.google.com": "work", "drive.google.com": "work", "mail.google.com": "work", "calendar.google.com": "work",
+    "notion.so": "work", "figma.com": "work", "linear.app": "work", "atlassian.net": "work", "slack.com": "work",
+    "coursera.org": "learning", "khanacademy.org": "learning", "udemy.com": "learning",
+    "wikipedia.org": "learning", "edx.org": "learning", "leetcode.com": "learning"
+  },
+  "apps": {
+    "com.apple.dt.Xcode": "dev", "com.microsoft.VSCode": "dev", "com.todesktop.230313mzl4w4u92": "dev",
+    "com.apple.Terminal": "dev", "com.googlecode.iterm2": "dev", "dev.warp.Warp-Stable": "dev",
+    "com.jetbrains.intellij": "dev", "com.figma.Desktop": "work", "notion.id": "work",
+    "com.tinyspeck.slackmacgap": "work", "com.microsoft.Word": "work", "com.microsoft.Excel": "work",
+    "com.apple.iWork.Pages": "work", "com.apple.iWork.Numbers": "work", "com.apple.iWork.Keynote": "work",
+    "com.hnc.Discord": "social", "com.apple.MobileSMS": "social", "net.whatsapp.WhatsApp": "social",
+    "com.valvesoftware.steam": "gaming", "com.apple.TV": "video", "com.netflix.Netflix": "video",
+    "com.spotify.client": "neutral"
+  },
+  "browsers": [
+    "com.apple.Safari", "com.google.Chrome", "com.brave.Browser", "com.microsoft.edgemac", "company.thebrowser.Browser"
+  ]
+}
